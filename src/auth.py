@@ -167,36 +167,50 @@ def render_login_page() -> bool:
                 justify-content: center;
                 align-items: center;
                 min-height: 100vh;
+                margin: 0 !important;
+                padding: 0 !important;
                 background: linear-gradient(135deg, #0e1117 0%, #1a1f2e 100%);
             }
             .login-card {
                 background: #161b22;
-                padding: 40px;
+                padding: 40px 32px;
                 border-radius: 10px;
                 box-shadow: 0 8px 32px rgba(0,0,0,0.3);
                 width: 100%;
-                max-width: 420px;
+                max-width: 520px;
+                margin-top: 0 !important;
             }
             .login-card h1 {
                 text-align: center;
                 color: #58a6ff;
-                margin-bottom: 30px;
-                font-size: 30px;
+                margin: 0 0 18px 0;
+                font-size: 32px;
             }
             .login-card label,
             .login-card .stTextInput>div>label,
             .login-card .stTextInput label,
-            .login-card .stTextInput > div > label {
+            .login-card .stTextInput > div > label,
+            .login-card .stTextInput .css-1kyxreq {
                 color: #cbd5e1 !important;
                 font-weight: 600 !important;
             }
             .login-card .stTextInput input,
-            .login-card .stTextInput textarea {
+            .login-card .stTextInput textarea,
+            .login-card .stTextInput .css-1d391kg {
                 color: #f8fafc !important;
             }
             .login-card .stTextInput input::placeholder,
             .login-card .stTextInput textarea::placeholder {
                 color: rgba(203,213,225,0.65) !important;
+            }
+            .stApp {
+                background-color: #0e1117 !important;
+            }
+            section.main {
+                padding-top: 0 !important;
+            }
+            .css-ffhzg2, .css-1outpf7, .css-1v3fvcr, .css-1lcbmhc {
+                padding-top: 0 !important;
             }
         </style>
         """,
@@ -208,7 +222,7 @@ def render_login_page() -> bool:
 
     col_center = st.columns([1, 2, 1])[1]
     with col_center:
-        st.markdown("<div class='login-card'>", unsafe_allow_html=True)
+        st.markdown("<div class='login-container'><div class='login-card'>", unsafe_allow_html=True)
         st.markdown("<h1>SaaS Analytics</h1>", unsafe_allow_html=True)
 
         mode = st.radio("Select action", ["Login", "Register"], horizontal=True)
@@ -284,6 +298,4 @@ def render_login_page() -> bool:
                 if google_error:
                     st.caption(google_error)
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    return False
+        st.markdown("</div></div>", unsafe_allow_html=True)
