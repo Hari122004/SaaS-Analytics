@@ -183,8 +183,20 @@ def render_login_page() -> bool:
                 margin-bottom: 30px;
                 font-size: 30px;
             }
-            .login-card .stTextInput>div>label {
-                color: #cbd5e1;
+            .login-card label,
+            .login-card .stTextInput>div>label,
+            .login-card .stTextInput label,
+            .login-card .stTextInput > div > label {
+                color: #cbd5e1 !important;
+                font-weight: 600 !important;
+            }
+            .login-card .stTextInput input,
+            .login-card .stTextInput textarea {
+                color: #f8fafc !important;
+            }
+            .login-card .stTextInput input::placeholder,
+            .login-card .stTextInput textarea::placeholder {
+                color: rgba(203,213,225,0.65) !important;
             }
         </style>
         """,
