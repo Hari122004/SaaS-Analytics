@@ -1,6 +1,9 @@
 import os
 import streamlit as st
 from dotenv import load_dotenv
+
+load_dotenv()
+
 from src.config import settings
 from src.supabase_client import SupabaseClient
 from src.auth import SimpleAuth, render_login_page
@@ -11,8 +14,6 @@ from src.ui import (
     render_churn_prediction,
     render_reports,
 )
-
-load_dotenv()
 
 # Clear Streamlit cache at startup
 if "app_initialized" not in st.session_state:

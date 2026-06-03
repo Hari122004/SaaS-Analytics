@@ -12,3 +12,6 @@ venv/
 .vscode/
 
 .venv/
+
+# Streamlit secrets
+.streamlit/secrets.toml
