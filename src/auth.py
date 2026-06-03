@@ -1,6 +1,9 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import hashlib
 from datetime import datetime
+
+from src.supabase_client import SupabaseClient
 
 class SimpleAuth:
     """Simple authentication system without Supabase"""
@@ -85,6 +88,72 @@ class SimpleAuth:
         st.session_state["user_name"] = name
 
 
+def _get_query_params():
+    if hasattr(st, "experimental_get_query_params"):
+        return st.experimental_get_query_params()
+    if hasattr(st, "_get_query_params"):
+        return st._get_query_params()
+    if hasattr(st, "query_params"):
+        return st.query_params
+    return {}
+
+
+def _set_query_params(params=None):
+    if params is None:
+        params = {}
+    if hasattr(st, "experimental_set_query_params"):
+        st.experimental_set_query_params(**params)
+    elif hasattr(st, "_set_query_params"):
+        st._set_query_params(params)
+    elif hasattr(st, "query_params"):
+        st.experimental_set_query_params(**params)
+
+
+def _process_google_redirect() -> None:
+    """Handle OAuth redirect parameters from Supabase Google sign-in."""
+    params = _get_query_params()
+    if "access_token" in params and "refresh_token" in params:
+        access_token = params["access_token"][0]
+        refresh_token = params["refresh_token"][0]
+
+        try:
+            supabase_client = SupabaseClient()
+            if supabase_client.set_session(access_token, refresh_token):
+                user = supabase_client.get_current_user()
+                if user:
+                    email = getattr(user, "email", "")
+                    metadata = getattr(user, "user_metadata", {}) or {}
+                    name = metadata.get("name") or email
+                    SimpleAuth.set_authenticated(email, name)
+
+                    _set_query_params({})
+                    st.success("Google sign in successful. Redirecting...")
+                    st.experimental_rerun()
+        except Exception as error:
+            st.error(f"Google auth redirect failed: {error}")
+
+
+def _render_google_oauth_browser_handler() -> None:
+    components.html(
+        """
+        <script>
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has('access_token') && window.location.hash.length > 0) {
+            const hash = window.location.hash.substring(1);
+            const hashParams = new URLSearchParams(hash);
+            for (const [key, value] of hashParams.entries()) {
+                params.set(key, value);
+            }
+            const newUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+            window.history.replaceState(null, '', newUrl);
+            window.location.reload();
+        }
+        </script>
+        """,
+        height=0,
+    )
+
+
 def render_login_page() -> bool:
     """
     Render login/register page
@@ -122,6 +191,9 @@ def render_login_page() -> bool:
         unsafe_allow_html=True,
     )
 
+    _render_google_oauth_browser_handler()
+    _process_google_redirect()
+
     col_center = st.columns([1, 2, 1])[1]
     with col_center:
         st.markdown("<div class='login-card'>", unsafe_allow_html=True)
@@ -149,6 +221,14 @@ def render_login_page() -> bool:
 
         else:
             st.subheader("Sign In")
+
+            supabase_client = None
+            google_error = None
+            try:
+                supabase_client = SupabaseClient()
+            except Exception as e:
+                google_error = str(e)
+
             email = st.text_input("Email", key="login_email", placeholder="Enter your email")
             password = st.text_input("Password", type="password", key="login_password", placeholder="Enter your password")
             
@@ -163,19 +243,34 @@ def render_login_page() -> bool:
                         st.rerun()
                     else:
                         st.error(message)
-            
-            # Demo credentials info (hidden by default)
-            with st.expander("Show demo credentials"):
-                st.info("For local testing only. Do not use in production.")
-                st.code("""
-Email: admin@example.com
-Password: admin123
 
-Or:
+            st.markdown("<div style='margin: 18px 0; text-align:center; color:#888;'>or</div>", unsafe_allow_html=True)
 
-Email: user@example.com
-Password: user123
-                """)
+            google_oauth_url = st.session_state.get("google_oauth_url")
+
+            if supabase_client:
+                if st.button("Sign in with Google", use_container_width=True):
+                    success, result = supabase_client.sign_in_with_google()
+                    if success:
+                        st.session_state["google_oauth_url"] = result
+                        google_oauth_url = result
+                    else:
+                        st.error(result)
+
+                if google_oauth_url:
+                    st.markdown(
+                        f"<div style='margin-top: 12px; text-align:center;'>"
+                        f"<a href='{google_oauth_url}' style='display:inline-block; background:#4285F4; color:#fff; padding:12px 20px; border-radius:8px; text-decoration:none; font-weight:600;'>"
+                        "Continue with Google</a></div>",
+                        unsafe_allow_html=True,
+                    )
+
+            else:
+                st.info(
+                    "Google sign-in is unavailable. Configure Supabase and set SUPABASE_URL, SUPABASE_KEY, and SUPABASE_REDIRECT_URL."
+                )
+                if google_error:
+                    st.caption(google_error)
 
         st.markdown("</div>", unsafe_allow_html=True)
 
