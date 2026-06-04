@@ -41,23 +41,37 @@ def apply_theme():
             body {background-color:#0e1117; color:#e6edf3;}
             section.main {background-color:#0e1117;}
             header, .stApp, .css-1outpf7, .css-ffhzg2 {background-color:#0e1117;}
+            .element-container:has(> .topbar) {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100vw;
+                position: relative;
+                left: 50%;
+                right: 50%;
+                margin-left: -50vw !important;
+                margin-right: -50vw !important;
+            }
             .topbar {
                 background: linear-gradient(90deg, #0c234b, #1f4ea1, #4f7bff);
                 border-radius: 0 0 26px 26px;
-                padding: 20px 28px;
-                margin-bottom: 20px;
+                padding: 28px 40px;
+                margin-bottom: 28px;
                 box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+                width: 100%;
+                box-sizing: border-box;
             }
             .topbar .brand {
                 color: #ffffff;
-                font-size: 24px;
+                font-size: 32px;
                 font-weight: 700;
-                margin-bottom: 4px;
+                margin-bottom: 6px;
+                letter-spacing: -0.5px;
             }
             .topbar .nav-text {
                 color: rgba(255,255,255,0.85);
-                font-size: 14px;
+                font-size: 15px;
                 margin-top: 4px;
+                line-height: 1.4;
             }
             .logo-button {
                 background: rgba(255,255,255,0.1);
@@ -65,11 +79,30 @@ def apply_theme():
                 border-radius: 999px;
                 color: #ffffff;
                 font-weight: 600;
-                padding: 12px 22px;
+                padding: 14px 28px;
                 cursor: pointer;
+                font-size: 14px;
+                transition: all 0.3s ease;
             }
             .logo-button:hover {
                 background: rgba(255,255,255,0.18);
+                transform: translateY(-2px);
+            }
+            @media (max-width: 768px) {
+                .topbar {
+                    padding: 20px 24px;
+                    margin-bottom: 20px;
+                }
+                .topbar .brand {
+                    font-size: 26px;
+                }
+                .topbar .nav-text {
+                    font-size: 13px;
+                }
+                .logo-button {
+                    padding: 10px 16px;
+                    font-size: 12px;
+                }
             }
         </style>
         """,
@@ -78,23 +111,22 @@ def apply_theme():
 
 
 def render_top_navigation():
-    with st.container():
-        st.markdown(
-            """
-            <div class='topbar'>
-                <div style='display:flex; flex-wrap: wrap; align-items:center; justify-content:space-between;'>
-                    <div style='display:flex; flex-direction:column;'>
-                        <span class='brand'>MyBrand</span>
-                        <span class='nav-text'>SaaS analytics, forecasting and customer insights</span>
-                    </div>
-                    <div style='display:flex; align-items:center; gap:10px; flex-wrap:wrap;'>
-                        <button class='logo-button'>Logo</button>
-                    </div>
+    st.markdown(
+        """
+        <div class='topbar'>
+            <div style='display:flex; flex-wrap: wrap; align-items:center; justify-content:space-between; gap:20px;'>
+                <div style='display:flex; flex-direction:column; flex:1; min-width:200px;'>
+                    <span class='brand'>MyBrand</span>
+                    <span class='nav-text'>SaaS analytics, forecasting and customer insights</span>
+                </div>
+                <div style='display:flex; align-items:center; gap:12px; flex-wrap:wrap;'>
+                    <button class='logo-button'>Logo</button>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def main():
@@ -108,9 +140,7 @@ def main():
         return
 
     # Render dashboard
-    col1, col2, col3 = st.columns([1, 1, 0.3])
-    with col1:
-        render_top_navigation()
+    render_top_navigation()
 
     st.markdown("---")
 
