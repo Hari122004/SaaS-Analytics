@@ -6,7 +6,6 @@ load_dotenv()
 
 from src.config import settings
 from src.supabase_client import SupabaseClient
-from src.auth import SimpleAuth, render_login_page
 from src.ui import (
     render_dashboard,
     render_customer_analytics,
@@ -101,17 +100,6 @@ def render_top_navigation():
 def main():
     apply_theme()
 
-    # Initialize session state
-    if "authenticated" not in st.session_state:
-        st.session_state["authenticated"] = False
-        st.session_state["user_email"] = None
-        st.session_state["user_name"] = None
-
-    # Check authentication
-    if not st.session_state["authenticated"]:
-        render_login_page()
-        return
-
     try:
         supabase_client = SupabaseClient()
     except Exception as e:
@@ -123,10 +111,6 @@ def main():
     col1, col2, col3 = st.columns([1, 1, 0.3])
     with col1:
         render_top_navigation()
-    with col3:
-        if st.button("🚪 Logout", use_container_width=True):
-            SimpleAuth.logout()
-            st.rerun()
 
     st.markdown("---")
 
