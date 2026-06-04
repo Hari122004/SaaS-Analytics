@@ -38,9 +38,16 @@ def apply_theme():
     st.markdown(
         """
         <style>
+            * {color: #e6edf3;}
             body {background-color:#0e1117; color:#e6edf3;}
-            section.main {background-color:#0e1117;}
-            header, .stApp, .css-1outpf7, .css-ffhzg2 {background-color:#0e1117;}
+            section.main {background-color:#0e1117; color:#e6edf3;}
+            header, .stApp, .css-1outpf7, .css-ffhzg2 {background-color:#0e1117; color:#e6edf3;}
+            h1, h2, h3, h4, h5, h6, p, span, div, label {color: #e6edf3 !important;}
+            .stMarkdown, .stMetric {color: #e6edf3 !important;}
+            .stMetricLabel {color: #a8b3c1 !important;}
+            .stMetricValue {color: #ffffff !important;}
+            .stTabs [data-baseweb="tab-list"] button {color: #a8b3c1 !important;}
+            .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {color: #ff6b6b !important;}
             .element-container:has(> .topbar) {
                 margin: 0 !important;
                 padding: 0 !important;
@@ -61,14 +68,14 @@ def apply_theme():
                 box-sizing: border-box;
             }
             .topbar .brand {
-                color: #ffffff;
+                color: #ffffff !important;
                 font-size: 32px;
                 font-weight: 700;
                 margin-bottom: 6px;
                 letter-spacing: -0.5px;
             }
             .topbar .nav-text {
-                color: rgba(255,255,255,0.85);
+                color: rgba(255,255,255,0.85) !important;
                 font-size: 15px;
                 margin-top: 4px;
                 line-height: 1.4;
